@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI CRM - Lead Scoring</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 40px;
+        }
+
+        .box {
+            background: white;
+            width: 400px;
+            margin: auto;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px gray;
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        select, input, button {
+            width: 100%;
+            padding: 8px;
+            margin: 8px 0;
+        }
+
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        #result {
+            margin-top: 20px;
+            background: #eef;
+            padding: 15px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+
+    <h2>AI Lead Scoring CRM</h2>
+
+    <label>Demo Requested</label>
+    <select id="demo">
+        <option value="true">Yes</option>
+        <option value="false">No</option>
+    </select>
+
+    <label>WhatsApp / Call Enquiry</label>
+    <select id="call">
+        <option value="true">Yes</option>
+        <option value="false">No</option>
+    </select>
+
+    <label>Referral</label>
+    <select id="ref">
+        <option value="true">Yes</option>
+        <option value="false">No</option>
+    </select>
+
+    <label>Enquiry Date</label>
+    <input type="date" id="date">
+
+    <button onclick="checkLead()">Check Lead Score</button>
+
+    <div id="result"></div>
+
+</div>
+
+<script>
+
+function checkLead(){
+
+    let demo = document.getElementById("demo").value === "true";
+    let call = document.getElementById("call").value === "true";
+    let ref  = document.getElementById("ref").value === "true";
+    let date = document.getElementById("date").value;
+
+    if(date === ""){
+        alert("Please select enquiry date");
+        return;
+    }
+
+    fetch("http://127.0.0.1:5001/score", {
+
+        method: "POST",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+
+            demo: demo,
+            call_whatsapp: call,
+            referral: ref,
+            enquiry_date: date
+
+        })
+    })
+
+    .then(res => res.json())
+    .then(data => {
+
+        document.getElementById("result").innerHTML = `
+            <h3>Result</h3>
+            <b>Score:</b> ${data.score} / 100 <br><br>
+            <b>Reason:</b> ${data.reason} <br><br>
+            <b>Next Action:</b> ${data.action}
+        `;
+
+    })
+
+    .catch(err => {
+        alert("Server not running. Start Flask first!");
+    });
+
+}
+
+</script>
+
+</body>
+</html>
